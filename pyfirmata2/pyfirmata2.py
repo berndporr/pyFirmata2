@@ -632,7 +632,11 @@ class Pin(object):
                     self.board.sp.write(msg)
             elif self.mode is PWM:
                 value = int(round(value * 255))
-                msg = bytearray([ANALOG_MESSAGE + self.pin_number, value % 128, value >> 7])
+                if self.pin_number <= 15:
+                    msg = bytearray([ANALOG_MESSAGE + self.pin_number, value % 128, value >> 7])
+                else:
+                    # Extended analog message format for the mega's pins above 15
+                    msg = bytearray([START_SYSEX, EXTENDED_ANALOG, self.pin_number % 128, value % 128, (value >> 7) % 128, END_SYSEX])
                 self.board.sp.write(msg)
             elif self.mode is SERVO:
                 value = int(value)
